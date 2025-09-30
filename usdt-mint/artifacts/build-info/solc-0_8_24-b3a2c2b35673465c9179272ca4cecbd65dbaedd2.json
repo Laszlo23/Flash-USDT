@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_24-b3a2c2b35673465c9179272ca4cecbd65dbaedd2",
+  "solcVersion": "0.8.24",
+  "solcLongVersion": "0.8.24+commit.e11b9ed9",
+  "userSourceNameMap": {
+    "contracts/MockUSDT.sol": "project/contracts/MockUSDT.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "shanghai",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/MockUSDT.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n/// @title MockUSDT - Minimal mintable USDT-like token (6 decimals)\ncontract MockUSDT {\n    // ERC20 Events\n    event Transfer(address indexed from, address indexed to, uint256 value);\n    event Approval(address indexed owner, address indexed spender, uint256 value);\n\n    // ERC20 Storage\n    string private _name;\n    string private _symbol;\n    uint8 private constant _DECIMALS = 6;\n    uint256 private _totalSupply;\n\n    mapping(address => uint256) private _balances;\n    mapping(address => mapping(address => uint256)) private _allowances;\n\n    // Ownable Storage\n    address private _owner;\n\n    // Errors\n    error NotOwner();\n    error InsufficientBalance();\n    error InsufficientAllowance();\n    error ZeroAddress();\n\n    constructor(string memory name_, string memory symbol_, address owner_) {\n        _name = name_;\n        _symbol = symbol_;\n        if (owner_ == address(0)) revert ZeroAddress();\n        _owner = owner_;\n        emit Transfer(address(0), owner_, 0);\n    }\n\n    // Ownable\n    modifier onlyOwner() {\n        if (msg.sender != _owner) revert NotOwner();\n        _;\n    }\n\n    function owner() public view returns (address) {\n        return _owner;\n    }\n\n    function transferOwnership(address newOwner) external onlyOwner {\n        if (newOwner == address(0)) revert ZeroAddress();\n        _owner = newOwner;\n    }\n\n    // ERC20 Views\n    function name() public view returns (string memory) { return _name; }\n    function symbol() public view returns (string memory) { return _symbol; }\n    function decimals() public pure returns (uint8) { return _DECIMALS; }\n    function totalSupply() public view returns (uint256) { return _totalSupply; }\n    function balanceOf(address account) public view returns (uint256) { return _balances[account]; }\n    function allowance(address tokenOwner, address spender) public view returns (uint256) { return _allowances[tokenOwner][spender]; }\n\n    // ERC20 Mutations\n    function transfer(address to, uint256 amount) external returns (bool) {\n        _transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function approve(address spender, uint256 amount) external returns (bool) {\n        _approve(msg.sender, spender, amount);\n        return true;\n    }\n\n    function transferFrom(address from, address to, uint256 amount) external returns (bool) {\n        uint256 currentAllowance = _allowances[from][msg.sender];\n        if (currentAllowance < amount) revert InsufficientAllowance();\n        unchecked { _approve(from, msg.sender, currentAllowance - amount); }\n        _transfer(from, to, amount);\n        return true;\n    }\n\n    // Minting (owner only)\n    function mint(address to, uint256 amount) external onlyOwner {\n        if (to == address(0)) revert ZeroAddress();\n        _totalSupply += amount;\n        _balances[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    // Internal helpers\n    function _transfer(address from, address to, uint256 amount) internal {\n        if (to == address(0)) revert ZeroAddress();\n        uint256 fromBalance = _balances[from];\n        if (fromBalance < amount) revert InsufficientBalance();\n        unchecked {\n            _balances[from] = fromBalance - amount;\n        }\n        _balances[to] += amount;\n        emit Transfer(from, to, amount);\n    }\n\n    function _approve(address tokenOwner, address spender, uint256 amount) internal {\n        if (spender == address(0)) revert ZeroAddress();\n        _allowances[tokenOwner][spender] = amount;\n        emit Approval(tokenOwner, spender, amount);\n    }\n}"
+      }
+    }
+  }
+}
